@@ -1,48 +1,44 @@
 package ipplanmanager;
-
 import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("===== IPPlan-Manager TP6 : SCÉNARIO UNIVERSITÉ =====");
+        System.out.println("===== IPPlan-Manager : TP7 - Validations =====");
         
-        // 1. Définition des besoins de l'université
-        ArrayList<BesoinReseau> besoinsUni = new ArrayList<>();
-        besoinsUni.add(new BesoinReseau("ETUDIANTS", 500));
-        besoinsUni.add(new BesoinReseau("ENSEIGNANTS", 120));
-        besoinsUni.add(new BesoinReseau("LABORATOIRES", 60));
-        besoinsUni.add(new BesoinReseau("WIFI_PUBLIC", 200));
-        besoinsUni.add(new BesoinReseau("SERVEURS", 30));
-
-        // 2. Calcul du plan VLSM
         MoteurVLSM moteur = new MoteurVLSM();
-        // On part d'une adresse de classe A privée pour un campus
-        ArrayList<ResultatVLSM> resultats = moteur.genererPlan("10.0.0.0", besoinsUni);
-
-        // 3. Génération automatique des VLANs
-        GestionnaireVLAN gestionnaire = new GestionnaireVLAN();
-        int idVlanCourant = 10;
+        ValidateurPlanAdressage validateur = new ValidateurPlanAdressage();
         
-        for (ResultatVLSM res : resultats) {VLAN vlan = new VLAN(idVlanCourant, res.getNomBesoin(), res, "Réseau logique pour le service " + res.getNomBesoin());
-            gestionnaire.ajouterVLAN(vlan);
-            idVlanCourant += 10; // Incrémentation standard des IDs de VLAN
+        // --- TEST 1 : CAS NORMAL ---
+        ArrayList<BesoinReseau> besoins = new ArrayList<>();
+        besoins.add(new BesoinReseau("TECH", 120));
+        besoins.add(new BesoinReseau("ADMIN", 50));
+        
+        ArrayList<ResultatVLSM> resultats = moteur.genererPlan("192.168.1.0", besoins);
+        
+        try {
+            validateur.verifierAdresses(resultats);
+            validateur.verifierChevauchements(resultats);
+            validateur.afficherValidationReussie();
+        } catch (Exception e) {
+            System.out.println("Erreur innatendue : " + e.getMessage());
         }
 
-        // 4. Affichages des résultats demandés
-        System.out.println("\n--- LISTE DES VLANS GÉNÉRÉS ---");
-        gestionnaire.afficherTousLesVLANs();
+        // --- TEST 2 : ADRESSE INVALIDE (Section 17) ---
+        System.out.println("\n--- Test Adresse Invalide (192.168.300.0) ---");
+        try {
+            CalculateurReseau.verifierAdresseIP("192.168.300.0");
+        } catch (AdresseIPInvalideException e) {
+            System.out.println("Détecté : " + e.getMessage());
+        }
 
-        System.out.println("\n--- STATISTIQUES DU RÉSEAU ---");
-        System.out.println("Nombre total de VLANs : " + gestionnaire.obtenirNombreVLANs());
-        
-        // Affichage des VLANs critiques (Section 16)
-        gestionnaire.afficherVLANsCritiques();
-
-        // Affichage du VLAN le plus large
-        VLAN topVlan = gestionnaire.obtenirVLANPlusGrand();
-        if (topVlan != null) {
-            System.out.println("\nVLAN avec la plus grande capacité :");
-            System.out.println("=> " + topVlan.getNom() + " (" + topVlan.getReseauAssocie().getCapacite() + " hôtes)");
+        // --- TEST 3 : CONFLIT VLAN (Section 17) ---
+        System.out.println("\n--- Test Conflit VLAN (Double ID 10) ---");
+        GestionnaireVLAN gestion = new GestionnaireVLAN();
+        try {
+            gestion.ajouterVLAN(new VLAN(10, "V1", resultats.get(0), ""));
+            gestion.ajouterVLAN(new VLAN(10, "V2", resultats.get(1), "")); // Doit échouer
+        } catch (ConflitVLANException e) {
+            System.out.println("Détecté : " + e.getMessage());
         }
     }
 }

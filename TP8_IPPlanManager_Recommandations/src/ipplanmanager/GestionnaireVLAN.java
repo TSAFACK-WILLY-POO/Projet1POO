@@ -3,51 +3,33 @@ package ipplanmanager;
 import java.util.ArrayList;
 
 public class GestionnaireVLAN {
-    private ArrayList<VLAN> vlans;
+    // La liste est privée pour la sécurité
+    private ArrayList<VLAN> vlans = new ArrayList<>();
 
-    public GestionnaireVLAN() {
-        vlans = new ArrayList<>();
+    // CETTE MÉTHODE MANQUE SUREMENT CHEZ VOUS :
+    public ArrayList<VLAN> getVlans() {
+        return vlans;
     }
 
-    public void ajouterVLAN(VLAN vlan) {
+    public void ajouterVLAN(VLAN vlan) throws ConflitVLANException {
+        if (vlan == null) return;
+        
+        // Vérification des doublons d'ID (TP7)
+        for (VLAN v : vlans) {
+            if (v.getId() == vlan.getId()) {
+                throw new ConflitVLANException("L'ID VLAN " + vlan.getId() + " est déjà utilisé.");
+            }
+        }
         vlans.add(vlan);
     }
 
-    // Méthode demandée (Section 16)
-    public void afficherVLANsCritiques() {
-        System.out.println("===== ANALYSE DES VLANS CRITIQUES (> 100 hôtes) =====");
-        boolean critiqueTrouve = false;
-        for (VLAN vlan : vlans) {
-            // On vérifie la capacité du réseau associé au VLAN
-            if (vlan.getReseauAssocie() != null && vlan.getReseauAssocie().getCapacite() > 100) {
-                System.out.println("VLAN critique détecté :");
-                System.out.println("VLAN " + vlan.getId() + " - " + vlan.getNom() + " - " + vlan.getReseauAssocie().getCapacite() + " hôtes");critiqueTrouve = true;
-            }
-        }
-        if (!critiqueTrouve) System.out.println("Aucun VLAN critique détecté.");
-    }
-
-    // Pour le scénario Université (Section 15) : Trouver la plus grande capacité
-    public VLAN obtenirVLANPlusGrand() {
-        VLAN plusGrand = null;
-        int maxCapacite = -1;
-        for (VLAN vlan : vlans) {
-            if (vlan.getReseauAssocie() != null && vlan.getReseauAssocie().getCapacite() > maxCapacite) {
-                maxCapacite = vlan.getReseauAssocie().getCapacite();
-                plusGrand = vlan;
-            }
-        }
-        return plusGrand;
-    }
-
     public void afficherTousLesVLANs() {
-        for (VLAN vlan : vlans) {
-            vlan.afficher();
-            System.out.println("---------------------------------------------------");
+        if (vlans.isEmpty()) {
+            System.out.println("Aucun VLAN enregistré.");
+            return;
         }
-    }
-
-    public int obtenirNombreVLANs() {
-        return vlans.size();
+        for (VLAN v : vlans) {
+            v.afficher();
+        }
     }
 }

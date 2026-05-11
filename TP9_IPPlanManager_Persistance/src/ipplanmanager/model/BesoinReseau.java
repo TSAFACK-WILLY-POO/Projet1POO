@@ -1,4 +1,4 @@
-package ipplanmanager; 
+package ipplanmanager.model; 
  
 public class BesoinReseau { 
     private String nom; 

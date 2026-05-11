@@ -1,4 +1,4 @@
-package ipplanmanager; 
+package ipplanmanager.model; 
  
 public class VLAN { 
     private int id; 

@@ -1,48 +1,39 @@
 package ipplanmanager;
-
 import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("===== IPPlan-Manager TP6 : SCÉNARIO UNIVERSITÉ =====");
+        System.out.println("===== IPPlan-Manager TP8 : Système Expert =====");
         
-        // 1. Définition des besoins de l'université
-        ArrayList<BesoinReseau> besoinsUni = new ArrayList<>();
-        besoinsUni.add(new BesoinReseau("ETUDIANTS", 500));
-        besoinsUni.add(new BesoinReseau("ENSEIGNANTS", 120));
-        besoinsUni.add(new BesoinReseau("LABORATOIRES", 60));
-        besoinsUni.add(new BesoinReseau("WIFI_PUBLIC", 200));
-        besoinsUni.add(new BesoinReseau("SERVEURS", 30));
+        // Scénario demandé : ADMIN, WIFI, SERVEURS, CAMERAS, VOIP
+        ArrayList<BesoinReseau> besoins = new ArrayList<>();
+        besoins.add(new BesoinReseau("ADMINISTRATION", 50));
+        besoins.add(new BesoinReseau("WIFI_INVITES", 120));
+        besoins.add(new BesoinReseau("SERVEURS", 20));
+        besoins.add(new BesoinReseau("CAMERAS", 80));
+        besoins.add(new BesoinReseau("VOIP", 60));
 
-        // 2. Calcul du plan VLSM
         MoteurVLSM moteur = new MoteurVLSM();
-        // On part d'une adresse de classe A privée pour un campus
-        ArrayList<ResultatVLSM> resultats = moteur.genererPlan("10.0.0.0", besoinsUni);
+        ArrayList<ResultatVLSM> resultats = moteur.genererPlan("10.0.0.0", besoins);
 
-        // 3. Génération automatique des VLANs
-        GestionnaireVLAN gestionnaire = new GestionnaireVLAN();
-        int idVlanCourant = 10;
-        
-        for (ResultatVLSM res : resultats) {VLAN vlan = new VLAN(idVlanCourant, res.getNomBesoin(), res, "Réseau logique pour le service " + res.getNomBesoin());
-            gestionnaire.ajouterVLAN(vlan);
-            idVlanCourant += 10; // Incrémentation standard des IDs de VLAN
-        }
+        GestionnaireVLAN gestion = new GestionnaireVLAN();
+        try {
+            int id = 10;
+            for (ResultatVLSM res : resultats) {
+                gestion.ajouterVLAN(new VLAN(id, res.getNomBesoin(), res, "Zone " + res.getNomBesoin()));
+                id += 10;
+            }
+        } catch (Exception e) { System.out.println(e.getMessage()); }
 
-        // 4. Affichages des résultats demandés
-        System.out.println("\n--- LISTE DES VLANS GÉNÉRÉS ---");
-        gestionnaire.afficherTousLesVLANs();
+        // ACTIVATION DU MOTEUR D'IA
+        MoteurRecommandation moteurIA = new MoteurRecommandation();
+        moteurIA.ajouterRegle(new RecommandationWifiInvite());
+        moteurIA.ajouterRegle(new RecommandationServeurs());
+        moteurIA.ajouterRegle(new RecommandationGrandVLAN());
+        moteurIA.ajouterRegle(new RecommandationAdministration());
 
-        System.out.println("\n--- STATISTIQUES DU RÉSEAU ---");
-        System.out.println("Nombre total de VLANs : " + gestionnaire.obtenirNombreVLANs());
-        
-        // Affichage des VLANs critiques (Section 16)
-        gestionnaire.afficherVLANsCritiques();
-
-        // Affichage du VLAN le plus large
-        VLAN topVlan = gestionnaire.obtenirVLANPlusGrand();
-        if (topVlan != null) {
-            System.out.println("\nVLAN avec la plus grande capacité :");
-            System.out.println("=> " + topVlan.getNom() + " (" + topVlan.getReseauAssocie().getCapacite() + " hôtes)");
-        }
+        // ANALYSE
+        ArrayList<Recommandation> conseils = moteurIA.analyserVLANs(gestion.getVlans());
+        moteurIA.afficherRecommandations(conseils);
     }
 }
