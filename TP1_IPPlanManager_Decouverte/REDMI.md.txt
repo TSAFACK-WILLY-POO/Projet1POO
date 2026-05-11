@@ -1,0 +1,48 @@
+Questions de compréhension
+
+1. Pourquoi une adresse IP a-t-elle été représentée par une classe au lieu d’être simplement stockée dans une variable String partout dans le programme ?
+
+Utiliser une classe permet de mieux organiser le code et de réutiliser facilement les fonctionnalités liées aux adresses IP. Cela respecte aussi les principes de la programmation orientée objet.
+
+
+2. Quelle est la différence entre une classe et un objet ?
+
+Une classe est un modèle ou un plan de création.  
+Un objet est une instance créée à partir d’une classe.
+
+Exemple :
+- AdresseIP est une classe.
+- ipRouteur est un objet de cette classe.
+
+
+3. Quel est le rôle du constructeur dans une classe Java ?
+
+Le constructeur sert à initialiser les objets lors de leur création.  
+Il permet d’attribuer des valeurs aux attributs de l’objet.
+
+4. Pourquoi la classe InterfaceReseau contient-elle un objet de type AdresseIP ?
+
+Parce qu’une interface réseau possède une adresse IP.  
+Cela permet de représenter la relation entre une interface et son adresse de manière plus propre et plus logique.
+
+5. Pourquoi la classe Equipement contient-elle un objet de type InterfaceReseau ?
+
+Parce qu’un équipement réseau utilise une interface réseau pour communiquer sur le réseau.  
+Cette relation permet de modéliser correctement un équipement informatique.
+
+
+6. Quelle est la limite actuelle de la classe Equipement dans ce TP ?
+
+La classe Equipement ne peut gérer qu’une seule interface réseau.  
+Dans la réalité, un équipement peut posséder plusieurs interfaces.
+
+7. Pourquoi cette première version n’est-elle pas encore suffisante pour produire automatiquement un plan d’adressage IP ?
+
+Parce que le programme ne calcule pas automatiquement :
+- les plages d’adresses ;
+- les adresses disponibles ;
+- les masques réseau ;
+- les passerelles ;
+- les conflits d’adresses IP.
+
+Cette version sert seulement à représenter les objets réseau de base.
